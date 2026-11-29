@@ -85,7 +85,7 @@ export default function Chords({ focus }) {
   useEffect(() => {
     if (!focus) return;
     setRootPc(focus.rootPc);
-    const i = STEPS.findIndex((s) => s.chord === focus.chordId);
+    const i = STEPS.findIndex((s) => s.chord === (focus.id || focus.chordId));
     if (i >= 0) setStep(i);
     window.scrollTo(0, 0);
   }, [focus]);
@@ -132,7 +132,7 @@ export default function Chords({ focus }) {
   return (
     <div className="page">
       <header className="page-head">
-        <div className="kicker">Learn · Lesson 2</div>
+        <div className="kicker">Learn · Chapter 1</div>
         <h1>Building chords from intervals</h1>
         <p className="lede">
           A chord is a root plus a few intervals. Start with a power chord, then change <b>one interval at a time</b> and
@@ -230,7 +230,7 @@ export default function Chords({ focus }) {
           {STEPS.filter((s) => s.chord !== 'build').map((s, i) => {
             const c = chordById(s.chord);
             return (
-              <button key={c.id} className="chord-table-row" onClick={() => { setStep(i); window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <button key={c.id} className={`chord-table-row ${i === step ? 'on' : ''}`} onClick={() => setStep(i)}>
                 <span className="chord-table-name">{c.name}</span>
                 <Formula semis={c.semis} />
               </button>
