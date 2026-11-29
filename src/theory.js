@@ -87,6 +87,7 @@ export const CHORDS = [
   { id: 'maj7', name: 'Major 7', suffix: 'maj7', semis: [0, 4, 7, 11] },
   { id: 'dom7', name: 'Dominant 7', suffix: '7', semis: [0, 4, 7, 10] },
   { id: 'm7', name: 'Minor 7', suffix: 'm7', semis: [0, 3, 7, 10] },
+  { id: 'mmaj7', name: 'Minor-major 7', suffix: 'm(maj7)', semis: [0, 3, 7, 11], practice: false },
 ];
 export const PRACTICE_CHORDS = CHORDS.filter((c) => c.practice !== false);
 export const chordById = (id) => CHORDS.find((c) => c.id === id);
@@ -219,4 +220,53 @@ export function intervalClass(semis) {
 export function identifyChord(semisSet) {
   const sorted = [...semisSet].sort((a, b) => a - b).join(',');
   return CHORDS.find((c) => [...c.semis].sort((a, b) => a - b).join(',') === sorted) || null;
+}
+
+// ---- Scales ----------------------------------------------------------------
+
+// chord = the chord you get by stacking the scale's 1, 3, 5 (and 7 if it has one).
+export const SCALES = [
+  { id: 'major', name: 'Major', semis: [0, 2, 4, 5, 7, 9, 11], chord: 'maj7' },
+  { id: 'minor', name: 'Natural minor', semis: [0, 2, 3, 5, 7, 8, 10], chord: 'm7' },
+  { id: 'majpent', name: 'Major pentatonic', semis: [0, 2, 4, 7, 9], chord: 'major' },
+  { id: 'minpent', name: 'Minor pentatonic', semis: [0, 3, 5, 7, 10], chord: 'm7' },
+  { id: 'blues', name: 'Blues', semis: [0, 3, 5, 6, 7, 10], chord: 'm7' },
+  { id: 'mixo', name: 'Mixolydian', semis: [0, 2, 4, 5, 7, 9, 10], chord: 'dom7' },
+  { id: 'dorian', name: 'Dorian', semis: [0, 2, 3, 5, 7, 9, 10], chord: 'm7' },
+  { id: 'harmminor', name: 'Harmonic minor', semis: [0, 2, 3, 5, 7, 8, 11], chord: 'mmaj7' },
+];
+export const scaleById = (id) => SCALES.find((x) => x.id === id);
+export const scaleName = (rootName, scale) => `${rootName} ${scale.name.replace('Natural minor', 'minor').replace(/^Major$/, 'major').replace('Major pentatonic', 'major pentatonic').replace('Minor pentatonic', 'minor pentatonic').replace('Harmonic minor', 'harmonic minor').replace(/^Blues$/, 'blues')}`;
+
+// Whole / half step pattern, e.g. major = W W H W W W H.
+export function stepPattern(semis) {
+  const all = [...semis, 12];
+  const out = [];
+  for (let i = 1; i < all.length; i++) {
+    const d = all[i] - all[i - 1];
+    out.push(d === 1 ? 'H' : d === 2 ? 'W' : d === 3 ? 'W+H' : `${d}`);
+  }
+  return out;
+}
+
+// Describe how one set of intervals turns into another, e.g. "3 → ♭3 (1 fret down)".
+export function describeChange(fromSemis, toSemis) {
+  const added = toSemis.filter((n) => !fromSemis.includes(n));
+  const removed = fromSemis.filter((n) => !toSemis.includes(n));
+  const parts = [];
+  const leftAdded = [];
+  const usedRemoved = new Set();
+  for (const a of added) {
+    const r = removed.find((x) => !usedRemoved.has(x) && INTERVALS[x].degree === INTERVALS[a].degree);
+    if (r != null) {
+      usedRemoved.add(r);
+      const d = a - r;
+      parts.push(`${INTERVALS[r].label} → ${INTERVALS[a].label} (${Math.abs(d)} fret${Math.abs(d) > 1 ? 's' : ''} ${d > 0 ? 'up' : 'down'})`);
+    } else leftAdded.push(a);
+  }
+  const leftRemoved = removed.filter((x) => !usedRemoved.has(x));
+  if (leftAdded.length) parts.push(`add ${leftAdded.map((n) => INTERVALS[n].label).join(' and ')}`);
+  if (leftRemoved.length) parts.push(`drop ${leftRemoved.map((n) => INTERVALS[n].label).join(' and ')}`);
+  const text = parts.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1) + '.';
 }

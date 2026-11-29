@@ -11,11 +11,11 @@ export default function Intervals() {
   return (
     <div className="page">
       <header className="page-head">
-        <div className="kicker">Learn · Lesson 1</div>
+        <div className="kicker">Foundation</div>
         <h1>Intervals</h1>
         <p className="lede">
           An interval is the distance between two notes, counted in <b>semitones</b>. On a guitar that is easy to see:{' '}
-          <b>one fret = one semitone</b>. Every chord in Lesson 2 is just a root plus a few of these distances.
+          <b>one fret = one semitone</b>. Every chord and scale in the Learn tab is just a root plus a few of these distances.
         </p>
       </header>
       <OneString />

@@ -2,41 +2,53 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Fretboard from '../components/Fretboard.jsx';
 import IntervalRuler from '../components/IntervalRuler.jsx';
 import { Chips, KeyPicker, Section, Formula, Segmented, Callout, Pill } from '../components/ui.jsx';
-import { INTERVALS, KEYS, PRACTICE_CHORDS, chordById, spellChord, chordSymbol, chordPositions, intervalClass, spellInterval, midiAt, mod12, pcAt } from '../theory.js';
-import { AREAS, STRING_SETS, MODES, DEFAULT_SETTINGS, canRun, createSession } from '../practice.js';
-import { changeText } from './Chords.jsx';
+import { INTERVALS, KEYS, spellChord, chordPositions, intervalClass, spellInterval, midiAt, mod12, pcAt, stepPattern } from '../theory.js';
+import { AREAS, STRING_SETS, CHAPTER_PRACTICE, canRun, createSession } from '../practice.js';
 import { arpeggio, strum, unlockAudio } from '../audio.js';
 
-const STORE = 'guitarless.practice.v1';
-function loadSettings() {
+function loadSettings(cfg) {
   try {
-    const raw = localStorage.getItem(STORE);
-    if (raw) return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    const raw = localStorage.getItem(cfg.store);
+    if (raw) return { ...cfg.defaults, ...JSON.parse(raw) };
   } catch (e) { /* storage unavailable */ }
-  return DEFAULT_SETTINGS;
+  return cfg.defaults;
 }
-function saveSettings(s) {
-  try { localStorage.setItem(STORE, JSON.stringify(s)); } catch (e) { /* ignore */ }
+function saveSettings(cfg, s) {
+  try { localStorage.setItem(cfg.store, JSON.stringify(s)); } catch (e) { /* ignore */ }
 }
 
-export default function Practice({ onLearn }) {
-  const [settings, setSettings] = useState(loadSettings);
+export default function Practice({ chapter = 'chords', onLearn }) {
+  return <PracticeChapter key={chapter} cfg={CHAPTER_PRACTICE[chapter]} onLearn={onLearn} />;
+}
+
+function PracticeChapter({ cfg, onLearn }) {
+  const [settings, setSettings] = useState(() => loadSettings(cfg));
   const [running, setRunning] = useState(false);
   const set = (patch) => setSettings((s) => {
     const n = { ...s, ...patch };
-    saveSettings(n);
+    saveSettings(cfg, n);
     return n;
   });
-  const problem = canRun(settings);
+  const ids = settings[cfg.itemsKey];
+  const modes = cfg.modes;
+  const mode = modes.some((m) => m.value === settings.mode) ? settings.mode : modes[0].value;
+  const problem = canRun({ ...settings, mode }, cfg);
 
   if (running) {
-    return <Session settings={settings} onEnd={() => setRunning(false)} onLearn={(f) => { setRunning(false); onLearn(f); }} />;
+    return (
+      <Session
+        settings={{ ...settings, mode }}
+        cfg={cfg}
+        onEnd={() => setRunning(false)}
+        onLearn={(f) => { setRunning(false); onLearn(f); }}
+      />
+    );
   }
 
   return (
     <div className="page">
       <header className="page-head">
-        <div className="kicker">Practice</div>
+        <div className="kicker">Practice · {cfg.id === 'chords' ? 'Chapter 1: Chords' : 'Chapter 2: Scales'}</div>
         <h1>Set up a session</h1>
         <p className="lede">
           The app shows what to play; you play it on your guitar, then check yourself against the answer. Prop your
@@ -46,22 +58,22 @@ export default function Practice({ onLearn }) {
 
       <Section title="Key">
         <KeyPicker label="Root" value={settings.root} onChange={(root) => set({ root })} withRandom />
-        <KeyOverview settings={settings} />
+        <KeyOverview settings={settings} cfg={cfg} />
       </Section>
 
-      <Section title="Chords to focus on">
+      <Section title={cfg.title}>
         <Chips
           multi
-          value={settings.chords}
-          onChange={(chords) => set({ chords })}
-          options={PRACTICE_CHORDS.map((c) => ({ value: c.id, label: c.name, sub: c.semis.map((n) => INTERVALS[n].label).join(' ') }))}
+          value={ids}
+          onChange={(v) => set({ [cfg.itemsKey]: v })}
+          options={cfg.all.map((c) => ({ value: c.id, label: c.name, sub: c.semis.map((n) => INTERVALS[n].label).join(' ') }))}
         />
       </Section>
 
       <Section title="Exercise">
         <div className="mode-list">
-          {MODES.map((m) => (
-            <button key={m.value} className={`mode ${settings.mode === m.value ? 'on' : ''}`} onClick={() => set({ mode: m.value })}>
+          {modes.map((m) => (
+            <button key={m.value} className={`mode ${mode === m.value ? 'on' : ''}`} onClick={() => set({ mode: m.value })}>
               <div className="mode-name">{m.label}</div>
               <div className="mode-desc">{m.desc}</div>
             </button>
@@ -115,33 +127,32 @@ export default function Practice({ onLearn }) {
   );
 }
 
-// Root-to-octave ruler for the chosen key, plus the chosen chords spelled out.
-function KeyOverview({ settings }) {
+// Root-to-octave ruler for the chosen key, plus the chosen chords/scales spelled out.
+function KeyOverview({ settings, cfg }) {
   const random = settings.root === 'random';
   const rootPc = random ? 0 : settings.root;
   const rootName = KEYS[rootPc].name;
-  const chords = settings.chords.map(chordById).filter(Boolean);
-  const lit = [...new Set(chords.flatMap((c) => c.semis))];
+  const items = (settings[cfg.itemsKey] || []).map(cfg.lookup).filter(Boolean);
+  const lit = [...new Set(items.flatMap((c) => c.semis))];
   return (
     <>
       <IntervalRuler
         rootName={rootName}
-        highlight={chords.length ? lit : undefined}
+        highlight={items.length ? lit : undefined}
         caption={
           random
             ? 'Random root: shown here with C as an example. The intervals are the same in every key; only the note names change.'
-            : `${rootName} to ${rootName}, one column per semitone (one fret). Lit columns are the notes used by the chords you picked.`
+            : `${rootName} to ${rootName}, one column per semitone (one fret). Lit columns are the notes used by the ${cfg.noun}s you picked.`
         }
       />
-      {chords.length > 0 && (
-        <div className="key-chords">
-          {chords.map((c) => {
+      {items.length > 0 && (
+        <div className={`key-chords ${cfg.id}`}>
+          {items.map((c) => {
             const sp = spellChord(rootPc, c);
             return (
               <div key={c.id} className="key-chord">
-                <span className="key-chord-sym">{chordSymbol(sp.rootName, c)}</span>
-                <Formula semis={c.semis} />
-                <span className="key-chord-notes">{sp.notes.join(' ')}</span>
+                <span className="key-chord-sym">{cfg.name(sp.rootName, c)}</span>
+                <Formula semis={c.semis} notes={sp.notes} />
               </div>
             );
           })}
@@ -170,9 +181,9 @@ function useWakeLock(active) {
   }, [active]);
 }
 
-function Session({ settings, onEnd, onLearn }) {
+function Session({ settings, cfg, onEnd, onLearn }) {
   const session = useRef(null);
-  if (!session.current) session.current = createSession(settings);
+  if (!session.current) session.current = createSession(settings, cfg);
   const [card, setCard] = useState(() => session.current.next());
   const [phase, setPhase] = useState('prompt');
   const [paused, setPaused] = useState(false);
@@ -208,8 +219,13 @@ function Session({ settings, onEnd, onLearn }) {
     while (f < card.lo && f + 12 <= 15) f += 12;
     const root = midiAt(low, f);
     const notes = card.chord.semis.map((n) => root + n);
-    arpeggio([...notes, root + 12], 0.28);
-    strum(notes, (notes.length + 1) * 0.28 + 0.2);
+    if (card.chapter === 'scales') {
+      const up = [...notes, root + 12];
+      arpeggio([...up, ...up.slice(0, -1).reverse()], 0.22);
+    } else {
+      arpeggio([...notes, root + 12], 0.28);
+      strum(notes, (notes.length + 1) * 0.28 + 0.2);
+    }
   };
 
   return (
@@ -244,7 +260,7 @@ function Session({ settings, onEnd, onLearn }) {
         <div className="session-actions">
           <button className="btn ghost" onClick={playIt}>▶ Hear it</button>
           {phase === 'reveal' && (
-            <button className="btn ghost" onClick={(e) => { stop(e); onLearn({ rootPc: card.rootPc, chordId: card.chord.id }); }}>
+            <button className="btn ghost" onClick={(e) => { stop(e); onLearn({ chapter: card.chapter, rootPc: card.rootPc, id: card.chord.id }); }}>
               Why? Learn this
             </button>
           )}
@@ -262,21 +278,22 @@ function PromptHead({ card }) {
   return (
     <div className="prompt-head">
       {card.kind === 'change' ? (
-        <div className="prompt-symbol change">
+        <div className={`prompt-symbol change ${card.symbol.length + card.fromSymbol.length > 10 ? 'long' : ''}`}>
           <span>{card.fromSymbol}</span>
           <span className="arrow">→</span>
           <span>{card.symbol}</span>
         </div>
       ) : (
-        <div className="prompt-symbol">{card.symbol}</div>
+        <div className={`prompt-symbol ${card.symbol.length > 7 ? 'long' : ''}`}>{card.symbol}</div>
       )}
       <div className="prompt-formula">
         <Formula
           semis={card.chord.semis}
           notes={card.notes}
-          changed={card.kind === 'change' ? card.added : card.kind === 'target' ? [card.target] : []}
+          changed={card.kind === 'change' ? card.added : card.kind === 'target' ? [card.target] : card.kind === 'inside' ? card.inside : []}
         />
       </div>
+      {card.chapter === 'scales' && <div className="prompt-steps">{stepPattern(card.chord.semis).join(' ')}</div>}
       <div className="prompt-instruction">{card.instruction}</div>
       <div className="prompt-where">
         {card.stringsName === 'all strings' ? 'All strings' : `Strings ${card.stringsName.replace('strings ', '')}`} · Frets {card.lo}–{card.hi}
@@ -319,8 +336,15 @@ function RevealView({ card, settings }) {
     f: p.f,
     cls: intervalClass(p.semis),
     label: label(settings, card.rootName, p.semis),
-    dim: !inSet(p.s) || (card.kind === 'target' && p.semis !== card.target),
-    pulse: (card.kind === 'target' && p.semis === card.target && inSet(p.s)) || (card.kind === 'change' && card.added.includes(p.semis) && inSet(p.s)),
+    dim:
+      !inSet(p.s) ||
+      (card.kind === 'target' && p.semis !== card.target) ||
+      (card.kind === 'inside' && !card.inside.includes(p.semis)),
+    pulse:
+      inSet(p.s) &&
+      ((card.kind === 'target' && p.semis === card.target) ||
+        (card.kind === 'change' && card.added.includes(p.semis)) ||
+        (card.kind === 'inside' && card.inside.includes(p.semis))),
   }));
   if (card.kind === 'change') {
     for (const n of card.removed) {
@@ -336,9 +360,11 @@ function RevealView({ card, settings }) {
       <div className="why">
         {card.kind === 'change' ? (
           <>
-            <div className="why-main">{changeText(card.from, card.chord)}</div>
+            <div className="why-main">{card.changeText}</div>
             {card.removed.length > 0 && <div className="muted small-text">Dashed circles: the note you moved away from.</div>}
           </>
+        ) : card.kind === 'inside' ? (
+          <div className="why-main">Ringed notes: {card.insideSymbol}. Dim notes: the rest of the scale.</div>
         ) : (
           <div className="why-list">
             {card.chord.semis.map((n) => (
