@@ -24,6 +24,8 @@ Pick a root (or random), the chords to focus on, the area of the neck and the st
 - *Change one note*: play one chord, then move a single note to turn it into another (e.g. G → Gsus4).
 - *Move it around*: the same chord in four positions up the neck.
 
+**Tap the answer** (switch at the top of Practice): an on-screen quiz for either chapter. Answer with note names or interval symbols. Question types: *Build it* (tap every note in Am / A Dorian), *Name the intervals* (see the notes, tap their intervals, pick the name), *Odd one out* (one note is wrong), *What changed* (tap the notes that change from one chord/scale to another). Every answer is explained, with score and streak.
+
 Scales practice: *Play the scale*, *Find a degree*, *Chord inside the scale*, *Change a few notes* (e.g. major → Mixolydian), *Move it around*.
 
 "Why? Learn this" on any answer jumps to that chord in Lesson 2.
@@ -41,6 +43,7 @@ npm run icons    # redraw the app icons (Python + Pillow)
 |---|---|
 | `src/theory.js` | Intervals, chord formulas, note spelling, fretboard maths. |
 | `src/practice.js` | Practice session engine for both chapters: turns the settings into prompt cards. |
+| `src/quiz.js` | Tap-the-answer quiz: question generation and grading. |
 | `src/audio.js` | Synthesized plucked-string sound (no samples). |
 | `src/components/Fretboard.jsx` | The SVG fretboard used everywhere. |
 | `src/pages/` | Intervals, Chords, Scales and Practice screens. |
