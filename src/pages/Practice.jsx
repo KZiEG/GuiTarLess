@@ -5,13 +5,15 @@ import { Chips, KeyPicker, Section, Formula, Segmented, Callout, Pill } from '..
 import { INTERVALS, KEYS, spellChord, chordPositions, intervalClass, spellInterval, midiAt, mod12, pcAt, stepPattern } from '../theory.js';
 import { AREAS, STRING_SETS, CHAPTER_PRACTICE, canRun, createSession } from '../practice.js';
 import { arpeggio, strum, unlockAudio } from '../audio.js';
+import QuizSession from './Quiz.jsx';
+import { QUIZ_TYPES, QUIZ_DEFAULTS, quizProblem } from '../quiz.js';
 
 function loadSettings(cfg) {
   try {
     const raw = localStorage.getItem(cfg.store);
-    if (raw) return { ...cfg.defaults, ...JSON.parse(raw) };
+    if (raw) return { ...QUIZ_DEFAULTS, ...cfg.defaults, ...JSON.parse(raw) };
   } catch (e) { /* storage unavailable */ }
-  return cfg.defaults;
+  return { ...QUIZ_DEFAULTS, ...cfg.defaults };
 }
 function saveSettings(cfg, s) {
   try { localStorage.setItem(cfg.store, JSON.stringify(s)); } catch (e) { /* ignore */ }
@@ -32,8 +34,19 @@ function PracticeChapter({ cfg, onLearn }) {
   const ids = settings[cfg.itemsKey];
   const modes = cfg.modes;
   const mode = modes.some((m) => m.value === settings.mode) ? settings.mode : modes[0].value;
-  const problem = canRun({ ...settings, mode }, cfg);
+  const tap = settings.method === 'tap';
+  const problem = tap ? quizProblem(settings, cfg) : canRun({ ...settings, mode }, cfg);
 
+  if (running && tap) {
+    return (
+      <QuizSession
+        settings={settings}
+        cfg={cfg}
+        onEnd={() => setRunning(false)}
+        onLearn={(f) => { setRunning(false); onLearn(f); }}
+      />
+    );
+  }
   if (running) {
     return (
       <Session
@@ -51,10 +64,22 @@ function PracticeChapter({ cfg, onLearn }) {
         <div className="kicker">Practice · {cfg.id === 'chords' ? 'Chapter 1: Chords' : 'Chapter 2: Scales'}</div>
         <h1>Set up a session</h1>
         <p className="lede">
-          The app shows what to play; you play it on your guitar, then check yourself against the answer. Prop your
-          phone up and tap anywhere to move on, or let it run on a timer.
+          {tap
+            ? `A quiz on the screen: tap the notes or intervals that make up each ${cfg.noun}, then check your answer.`
+            : 'The app shows what to play; you play it on your guitar, then check yourself against the answer. Prop your phone up and tap anywhere to move on, or let it run on a timer.'}
         </p>
       </header>
+
+      <Section title="How do you want to practise?">
+        <Segmented
+          value={settings.method}
+          onChange={(method) => set({ method })}
+          options={[
+            { value: 'guitar', label: 'Play on guitar' },
+            { value: 'tap', label: 'Tap the answer' },
+          ]}
+        />
+      </Section>
 
       <Section title="Key">
         <KeyPicker label="Root" value={settings.root} onChange={(root) => set({ root })} withRandom />
@@ -70,6 +95,51 @@ function PracticeChapter({ cfg, onLearn }) {
         />
       </Section>
 
+{tap ? (<>
+      <Section title="Question types">
+        <div className="mode-list">
+          {QUIZ_TYPES.map((m) => {
+            const on = settings.quizTypes.includes(m.value);
+            return (
+              <button
+                key={m.value}
+                className={`mode ${on ? 'on' : ''}`}
+                onClick={() =>
+                  set({ quizTypes: on ? settings.quizTypes.filter((x) => x !== m.value) : [...settings.quizTypes, m.value] })
+                }
+              >
+                <div className="mode-name">{on ? '✓ ' : ''}{m.label}</div>
+                <div className="mode-desc">{m.desc}</div>
+              </button>
+            );
+          })}
+        </div>
+        <div className="muted small-text">Questions are mixed from the types you turn on.</div>
+      </Section>
+
+      <Section title="Answer with">
+        <Segmented
+          value={settings.answerWith}
+          onChange={(answerWith) => set({ answerWith })}
+          options={[
+            { value: 'notes', label: 'Note names' },
+            { value: 'intervals', label: 'Interval symbols' },
+          ]}
+        />
+        <div className="muted small-text">
+          {settings.answerWith === 'notes'
+            ? 'You tap note names (A, C, E…). Good for learning the notes in each key.'
+            : 'You tap interval symbols (1, ♭3, 5…). Good for learning the formulas.'}
+        </div>
+        {settings.answerWith === 'notes' && (
+          <label className="toggle">
+            <input type="checkbox" checked={settings.quizHints} onChange={(e) => set({ quizHints: e.target.checked })} />
+            <span>Show the interval under each note as a hint</span>
+          </label>
+        )}
+      </Section>
+
+      </>) : (<>
       <Section title="Exercise">
         <div className="mode-list">
           {modes.map((m) => (
@@ -117,10 +187,12 @@ function PracticeChapter({ cfg, onLearn }) {
         </label>
       </Section>
 
+      </>)}
+
       <div className="start-bar">
         {problem && <div className="warn">{problem}</div>}
         <button className="btn big wide" disabled={!!problem} onClick={() => { unlockAudio(); setRunning(true); }}>
-          Start practising
+          {tap ? 'Start the quiz' : 'Start practising'}
         </button>
       </div>
     </div>
