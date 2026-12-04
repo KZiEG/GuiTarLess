@@ -133,7 +133,7 @@ export const CHAPTER_PRACTICE = {
     lookup: triadById,
     modes: TRIAD_MODES,
     defaults: TRIAD_DEFAULTS,
-    store: 'guitarless.triads.v1',
+    store: 'guitarless.triads.v2',
     title: 'Triads to focus on',
     noun: 'triad',
     pairs: triadPairs,

@@ -63,7 +63,7 @@ const shapeLines = (shape) => [0, 1].map((k) => ({ from: shape.positions[k], to:
 export default function Triads({ focus }) {
   const [rootPc, setRootPc] = useState(7); // G
   const [triadId, setTriadId] = useState('major');
-  const [setId, setSetId] = useState('654');
+  const [setId, setSetId] = useState('321');
   const [labels, setLabels] = useState('iv');
 
   useEffect(() => {
@@ -122,7 +122,8 @@ export default function Triads({ focus }) {
           <li><b>2nd inversion:</b> 5 – 1 – 3 (4th + 3rd)</li>
         </ul>
 
-        <h3>3. The shapes on strings 6–5–4 (and 5–4–3)</h3>
+        <h3>3. The shapes on strings {set.short}</h3>
+        <Segmented value={setId} onChange={setSetId} options={TRIAD_SETS.map((s) => ({ value: s.id, label: s.short }))} />
         <p>Frets relative to the bottom note, lowest string first:</p>
         <table className="ki-table shapes">
           <thead>
@@ -134,7 +135,7 @@ export default function Triads({ focus }) {
                 <td><b>{t.name}</b></td>
                 {[0, 1, 2].map((i) => (
                   <td key={i}>
-                    <div className="ki-off">{fmtOffsets(shapeOffsets(t, i))}</div>
+                    <div className="ki-off">{fmtOffsets(shapeOffsets(t, i, setId))}</div>
                     <div className="muted">{stack(t, i).tones.map((x) => x.label).join(' ')}</div>
                   </td>
                 ))}
@@ -142,13 +143,18 @@ export default function Triads({ focus }) {
             ))}
           </tbody>
         </table>
-        <p className="muted small-text">For example, G major in root position is frets 3, 2, 0: the bottom of an open G chord.</p>
+        <p className="muted small-text">
+          {setId === '321'
+            ? 'For example, C major in root position on G–B–e is frets 5, 5, 3, and D major in 2nd inversion is 2, 3, 2: the top of an open D chord.'
+            : 'For example, G major in root position on 6–5–4 is frets 3, 2, 0: the bottom of an open G chord.'}
+        </p>
 
         <h3>4. Patterns to notice</h3>
         <ul>
           <li><b>One note turns major into minor.</b> In every inversion only the 3rd moves, by one fret. Diminished then lowers the 5th of minor; augmented raises the 5th of major.</li>
           <li><b>The three inversions stack up the neck.</b> Root position, then 1st, then 2nd, then root position again an octave higher. Each one starts on the next note of the chord.</li>
-          <li><b>The same shapes work on strings 5–4–3.</b> Those strings are also tuned a 4th apart. Shapes only change once they reach the B string, the same G→B shift from the Intervals lesson.</li>
+          <li><b>G–B–e shapes are different.</b> G to B is a major 3rd, not a 4th, so the note on the B string sits one fret higher than it would on the lower strings. That is the same G→B shift from the Intervals lesson.</li>
+          <li><b>6–5–4 and 5–4–3 share shapes.</b> Those strings are all tuned a 4th apart, so the same pattern works on both.</li>
           <li><b>Augmented is symmetrical.</b> Both gaps are major 3rds in every inversion, so all three shapes look the same.</li>
         </ul>
       </KeyIdeas>
@@ -209,7 +215,7 @@ export default function Triads({ focus }) {
         </div>
       </Section>
 
-      <Section kicker="Part 3" title={`Shapes on ${set.name.toLowerCase()}`}>
+      <Section kicker="Part 3" title={`Shapes on strings ${set.short}`}>
         <p>
           Each inversion as a hand shape. The fret pattern is relative to the bottom note, so the shape moves anywhere on
           the neck. {parent && <>Dashed circles show where the changed note sits in {parent.name.toLowerCase()}.</>}
@@ -225,7 +231,7 @@ export default function Triads({ focus }) {
                   <div className="shape-card-title">{inv.name}</div>
                   <div className="muted small-text">
                     {stack(triad, inv.id).tones.map((t) => t.label).join(' – ')} · gaps {GAP_SHORT[gaps[0]]} + {GAP_SHORT[gaps[1]]} · pattern{' '}
-                    <b>{fmtOffsets(shapeOffsets(triad, inv.id))}</b>
+                    <b>{fmtOffsets(shapeOffsets(triad, inv.id, setId))}</b>
                   </div>
                 </div>
                 <button className="btn icon" onClick={() => playShape(shape)} aria-label={`Play ${inv.name}`}>▶</button>
@@ -245,7 +251,7 @@ export default function Triads({ focus }) {
 
       <Section kicker="Part 4" title="Up the neck">
         <p>
-          All the shapes of {triadSymbol(rootName, triad)} on {set.name.toLowerCase()}, in order. Each inversion starts on
+          All the shapes of {triadSymbol(rootName, triad)} on strings {set.short}, in order. Each inversion starts on
           the next note of the chord, and the pattern repeats every 12 frets.
         </p>
         <Fretboard
