@@ -110,10 +110,16 @@ function parseName(name) {
 
 // Spell the note `semis` above `rootName`, using the interval's letter step.
 export function spellInterval(rootName, semis) {
+  const iv = INTERVALS[semis % 12 === 0 && semis ? 12 : semis];
+  return spellDegree(rootName, semis, iv.degree);
+}
+
+// Spell the note `semis` above the root using a given letter step (degree).
+// e.g. 8 semitones as degree 5 is a ♯5 (A → E♯); as degree 6 it is a ♭6 (A → F).
+export function spellDegree(rootName, semis, degree) {
   const { letter } = parseName(rootName);
   const rootPc = nameToPc(rootName);
-  const iv = INTERVALS[semis % 12 === 0 && semis ? 12 : semis];
-  const li = (LETTERS.indexOf(letter) + (iv.degree - 1)) % 7;
+  const li = (LETTERS.indexOf(letter) + (degree - 1)) % 7;
   const newLetter = LETTERS[li];
   const targetPc = mod12(rootPc + semis);
   let acc = targetPc - LETTER_PC[newLetter];
@@ -142,13 +148,21 @@ function spellingScore(notes) {
 // Pick the most readable spelling of a chord's root and return its note names.
 // e.g. D♭ minor is shown as C♯ minor (C♯ E G♯) rather than D♭ F♭ A♭.
 export function spellChord(rootPc, chord) {
+  return spellTones(
+    rootPc,
+    chord.semis.map((n) => ({ semis: n, degree: INTERVALS[n].degree })),
+  );
+}
+
+// Same, for tones with explicit degrees: [{ semis, degree }].
+export function spellTones(rootPc, tones) {
   const preferred = KEYS[rootPc].name;
   const options = ENHARMONIC[rootPc] ? [preferred, ...ENHARMONIC[rootPc].filter((n) => n !== preferred)] : [preferred];
   let best = null;
   for (const rootName of options) {
-    const notes = chord.semis.map((n) => spellInterval(rootName, n));
+    const notes = tones.map((t) => spellDegree(rootName, t.semis, t.degree));
     const score = spellingScore(notes);
-    if (!best || score + 0 < best.score - 2) best = { rootName, notes, score };
+    if (!best || score < best.score - 2) best = { rootName, notes, score };
   }
   return best;
 }

@@ -6,7 +6,7 @@ Learn guitar theory and practise it on the instrument, with each lesson tied dir
 
 ## What's in it
 
-Use the **Chapter** dropdown at the top of Learn and Practice to switch between **Chapter 1: Chords** and **Chapter 2: Scales**.
+Use the **Chapter** dropdown at the top of Learn and Practice to switch between **Chapter 1: Chords**, **Chapter 2: Scales** and **Chapter 3: Triads**. Every chapter's Learn page opens with a **Key ideas** summary (formula tables, where each interval sits, and patterns to notice).
 
 **Intervals (foundation)**
 - *Root to octave on one string*: pick a root and step through all 13 intervals (root, ♭2, 2, ♭3, 3, 4, ♭5, 5, ♭6, 6, ♭7, 7, octave), each with its semitone count, sound and role in chords. One fret = one semitone.
@@ -18,7 +18,10 @@ Start with root + 5th (a power chord) and change one interval at a time: major (
 **Chapter 2 – Building scales from intervals**
 Start with the major scale (W W H W W W H) and change a few intervals at a time: natural minor, major pentatonic, minor pentatonic, blues, Mixolydian, Dorian and harmonic minor. Each step shows the step pattern, the notes in the chosen key, what changed, and the chord hiding inside the scale (e.g. Mixolydian contains a dominant 7).
 
-**Practice (both chapters)**
+**Chapter 3 – Triads on three strings**
+Major, minor, diminished and augmented triads as stacked 3rds, their three inversions, and the hand shapes on strings 6–5–4 and 5–4–3. Shapes are shown by interval and as fret patterns relative to the bottom note (e.g. major root position = 0, −1, −3), then all of them in order up the neck. Practice: *Play the inversion*, *Walk the neck*, *Switch quality* (move one note: major ↔ minor, minor ↔ diminished, major ↔ augmented). Quiz: *Name the shape*, *Find the interval*, *Next inversion*.
+
+**Practice (all chapters)**
 Pick a root (or random), the chords to focus on, the area of the neck and the strings. The app shows a prompt, you play it on your guitar, then it reveals the answer with every note labelled by interval. Hands-free: tap anywhere to move on, or set a timer. Modes:
 - *Chord tones*: play every chord tone in the area, or find just one interval (e.g. every ♭3).
 - *Change one note*: play one chord, then move a single note to turn it into another (e.g. G → Gsus4).
