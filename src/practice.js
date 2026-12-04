@@ -1,3 +1,4 @@
+import { TRIADS, triadById, TRIAD_MODES, TRIAD_DEFAULTS, triadPairs, triadCanRun, createTriadSession, triadSymbol } from './triads.js';
 // Practice session engine: turns the settings into a stream of prompt cards.
 // Works for both chapters: chords and scales.
 import {
@@ -125,9 +126,28 @@ export const CHAPTER_PRACTICE = {
     pairs: scalePairs,
     name: (rootName, s) => scaleName(rootName, s),
   },
+  triads: {
+    id: 'triads',
+    itemsKey: 'triads',
+    all: TRIADS,
+    lookup: triadById,
+    modes: TRIAD_MODES,
+    defaults: TRIAD_DEFAULTS,
+    store: 'guitarless.triads.v1',
+    title: 'Triads to focus on',
+    noun: 'triad',
+    pairs: triadPairs,
+    name: (rootName, t) => triadSymbol(rootName, t),
+    sub: (t) => t.tones.map((x) => x.label).join(' '),
+    canRun: triadCanRun,
+    createSession: createTriadSession,
+  },
 };
 
+export const CHAPTER_LABELS = { chords: 'Chapter 1: Chords', scales: 'Chapter 2: Scales', triads: 'Chapter 3: Triads' };
+
 export function canRun(settings, cfg = CHAPTER_PRACTICE.chords) {
+  if (cfg.canRun) return cfg.canRun(settings);
   const ids = settings[cfg.itemsKey] || [];
   if (!ids.length) return `Pick at least one ${cfg.noun}.`;
   if (settings.mode === 'change' && cfg.pairs(ids).length === 0)
@@ -138,6 +158,7 @@ export function canRun(settings, cfg = CHAPTER_PRACTICE.chords) {
 }
 
 export function createSession(settings, cfg = CHAPTER_PRACTICE.chords) {
+  if (cfg.createSession) return cfg.createSession(settings);
   const area = AREAS.find((a) => a.value === settings.area) || AREAS[0];
   const set = STRING_SETS.find((s) => s.value === settings.strings) || STRING_SETS[0];
   const ids = settings[cfg.itemsKey];

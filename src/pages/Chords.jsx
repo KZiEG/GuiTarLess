@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Fretboard from '../components/Fretboard.jsx';
 import IntervalRuler from '../components/IntervalRuler.jsx';
-import { Chips, KeyPicker, Section, Callout, Formula, Segmented, Pill } from '../components/ui.jsx';
+import { Chips, KeyPicker, Section, Callout, Formula, Segmented, Pill, KeyIdeas } from '../components/ui.jsx';
 import {
   INTERVALS, KEYS, MAX_FRET, chordById, chordPositions, intervalClass, spellChord, chordSymbol,
   identifyChord, midiAt, mod12, pcAt, spellInterval,
@@ -54,6 +54,76 @@ const WINDOWS = [
   { value: '10', label: '10–14' },
 ];
 const BUILD_CHOICES = [2, 3, 4, 5, 7, 10, 11];
+
+const BUILT_AS = {
+  power: 'Root + 5th, no 3rd',
+  major: 'The major triad',
+  minor: 'Major with the 3rd lowered',
+  sus2: '3rd replaced by the 2',
+  sus4: '3rd replaced by the 4',
+  maj7: 'Major + 7',
+  dom7: 'Major + ♭7',
+  m7: 'Minor + ♭7',
+};
+
+function ChordKeyIdeas() {
+  return (
+    <KeyIdeas title="Chords, intervals and shapes">
+      <h3>1. Every chord is a root plus a few intervals</h3>
+      <table className="ki-table">
+        <thead>
+          <tr><th>Chord</th><th>From the root</th><th>Semitones</th><th>Built as</th></tr>
+        </thead>
+        <tbody>
+          {STEPS.filter((s) => s.chord !== 'build').map((s) => {
+            const c = chordById(s.chord);
+            return (
+              <tr key={c.id}>
+                <td>{c.name}</td>
+                <td>{c.semis.map((n) => INTERVALS[n].label).join(' ')}</td>
+                <td>{c.semis.join('–')}</td>
+                <td>{BUILT_AS[c.id]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <h3>2. What each interval does</h3>
+      <ul>
+        <li><b>The 3rd</b> decides major (3) or minor (♭3). They are one fret apart.</li>
+        <li><b>The 5th</b> is in every chord here. Root + 5th alone is a power chord.</li>
+        <li><b>The 2 and 4</b> replace the 3rd in sus chords, so the chord is neither major nor minor.</li>
+        <li><b>The 7ths</b> add a fourth note: the 7 is one fret below the octave, the ♭7 two frets below.</li>
+      </ul>
+
+      <h3>3. Where each interval sits (root on the low E or A string)</h3>
+      <table className="ki-table">
+        <thead>
+          <tr><th>Interval</th><th>From the root</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>2</td><td>Same string, 2 frets up</td></tr>
+          <tr><td>♭3</td><td>Next string up, 2 frets back</td></tr>
+          <tr><td>3</td><td>Next string up, 1 fret back</td></tr>
+          <tr><td>4</td><td>Next string up, same fret</td></tr>
+          <tr><td>5</td><td>Next string up, 2 frets higher</td></tr>
+          <tr><td>♭7</td><td>Two strings up, same fret</td></tr>
+          <tr><td>7</td><td>Two strings up, 1 fret higher</td></tr>
+          <tr><td>8 (octave)</td><td>Two strings up, 2 frets higher</td></tr>
+        </tbody>
+      </table>
+      <p className="muted small-text">From the D or G string, any shape that reaches the B string moves one fret higher.</p>
+
+      <h3>4. Patterns to notice</h3>
+      <ul>
+        <li><b>One note at a time.</b> Major → minor, maj7 → dom7 and dom7 → m7 each change a single note by one fret.</li>
+        <li><b>The 7th chords are a chain:</b> maj7 (lower the 7) → dom7 (lower the 3) → m7.</li>
+        <li><b>Sus chords sound unresolved</b> because the 3rd is missing. Sus4 wants to fall back down to the 3.</li>
+      </ul>
+    </KeyIdeas>
+  );
+}
 
 function diff(from, to) {
   if (!from) return { added: to.semis.filter((n) => n !== 0), removed: [] };
@@ -139,6 +209,8 @@ export default function Chords({ focus }) {
           watch what moves on the fretboard.
         </p>
       </header>
+
+      <ChordKeyIdeas />
 
       <Section>
         <KeyPicker value={rootPc} onChange={setRootPc} />

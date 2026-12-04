@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Fretboard from '../components/Fretboard.jsx';
 import IntervalRuler from '../components/IntervalRuler.jsx';
-import { Chips, KeyPicker, Section, Callout, Formula, Segmented, Pill } from '../components/ui.jsx';
+import { Chips, KeyPicker, Section, Callout, Formula, Segmented, Pill, KeyIdeas } from '../components/ui.jsx';
 import {
   INTERVALS, KEYS, MAX_FRET, SCALES, scaleById, scaleName, chordById, chordSymbol, chordPositions, intervalClass,
   spellChord, spellInterval, stepPattern, describeChange, midiAt, mod12, pcAt,
@@ -54,6 +54,78 @@ const CHORD_NOTE = {
   dorian: 'Its 1, ♭3, 5 and ♭7 make a minor 7 chord, like natural minor.',
   harmminor: 'Its 1, ♭3, 5 and 7 make a minor-major 7 chord: a minor triad with a major 7th on top.',
 };
+
+const COMPARED = {
+  major: 'The reference scale',
+  minor: 'Major with ♭3, ♭6, ♭7',
+  majpent: 'Major without 4 and 7',
+  minpent: 'Minor without 2 and ♭6',
+  blues: 'Minor pentatonic + ♭5',
+  mixo: 'Major with ♭7',
+  dorian: 'Minor with 6',
+  harmminor: 'Minor with 7',
+};
+
+function ScaleKeyIdeas() {
+  return (
+    <KeyIdeas title="Scales, step patterns and the chord inside">
+      <h3>1. Every scale is a set of intervals from the root</h3>
+      <table className="ki-table">
+        <thead>
+          <tr><th>Scale</th><th>From the root</th><th>Steps</th><th>Compared with</th></tr>
+        </thead>
+        <tbody>
+          {SCALE_STEPS.map((st) => {
+            const sc = scaleById(st.scale);
+            return (
+              <tr key={sc.id}>
+                <td>{sc.name}</td>
+                <td>{sc.semis.map((n) => INTERVALS[n].label).join(' ')}</td>
+                <td className="nowrap">{stepPattern(sc.semis).join(' ')}</td>
+                <td>{COMPARED[sc.id]}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      <p className="muted small-text">W = whole step (2 frets), H = half step (1 fret), W+H = 3 frets.</p>
+
+      <h3>2. The 3rd decides the family</h3>
+      <ul>
+        <li><b>Major family (has the 3):</b> major, major pentatonic, Mixolydian.</li>
+        <li><b>Minor family (has the ♭3):</b> natural minor, minor pentatonic, blues, Dorian, harmonic minor.</li>
+      </ul>
+
+      <h3>3. The chord inside each scale</h3>
+      <table className="ki-table">
+        <thead>
+          <tr><th>Scale</th><th>1 3 5 (7)</th><th>Chord</th></tr>
+        </thead>
+        <tbody>
+          {SCALE_STEPS.map((st) => {
+            const sc = scaleById(st.scale);
+            const ch = chordById(sc.chord);
+            return (
+              <tr key={sc.id}>
+                <td>{sc.name}</td>
+                <td>{ch.semis.map((n) => INTERVALS[n].label).join(' ')}</td>
+                <td>{ch.name}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+
+      <h3>4. Patterns to notice</h3>
+      <ul>
+        <li><b>Pentatonics drop the half-step notes:</b> the 4 and 7 from major, the 2 and ♭6 from minor. What is left has no clashes.</li>
+        <li><b>Modes change one note:</b> Mixolydian is major with ♭7, Dorian is minor with 6, harmonic minor is minor with 7.</li>
+        <li><b>A 7-note scale has exactly two half steps</b> (harmonic minor adds one W+H gap).</li>
+        <li><b>Same root, same place on the neck:</b> going from A major to A minor moves only three notes, each by one fret.</li>
+      </ul>
+    </KeyIdeas>
+  );
+}
 
 const WINDOWS = [
   { value: 'neck', label: 'Whole neck' },
@@ -126,6 +198,8 @@ export default function Scales({ focus }) {
           intervals at a time and watch what moves.
         </p>
       </header>
+
+      <ScaleKeyIdeas />
 
       <Section>
         <KeyPicker value={rootPc} onChange={setRootPc} />

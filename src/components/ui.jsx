@@ -44,25 +44,40 @@ export function KeyPicker({ value, onChange, withRandom = false, label = 'Root (
   );
 }
 
-export function Pill({ semis, changed, ghost, children }) {
+export function Pill({ semis, changed, ghost, cls, children }) {
   return (
-    <span className={`pill ${intervalClass(semis)} ${changed ? 'changed' : ''} ${ghost ? 'ghost' : ''}`}>
+    <span className={`pill ${cls || intervalClass(semis)} ${changed ? 'changed' : ''} ${ghost ? 'ghost' : ''}`}>
       {children ?? INTERVALS[semis].label}
     </span>
   );
 }
 
-export function Formula({ semis, changed = [], showSemis = false, notes }) {
+export function Formula({ semis, changed = [], showSemis = false, notes, labels, classes }) {
   return (
     <div className="formula">
       {semis.map((n, i) => (
-        <div key={n} className="formula-item">
-          <Pill semis={n} changed={changed.includes(n)} />
+        <div key={`${n}-${i}`} className="formula-item">
+          <Pill semis={n} changed={changed.includes(n)} cls={classes && classes[i]}>
+            {labels ? labels[i] : undefined}
+          </Pill>
           {showSemis && <span className="formula-semis">{n}</span>}
           {notes && <span className="formula-note">{notes[i]}</span>}
         </div>
       ))}
     </div>
+  );
+}
+
+// Collapsible "Key ideas" summary used at the top of each Learn chapter.
+export function KeyIdeas({ title = 'Key ideas', children, open = true }) {
+  return (
+    <details className="key-ideas section" open={open}>
+      <summary>
+        <span className="kicker">Summary</span>
+        <span className="key-ideas-title">{title}</span>
+      </summary>
+      <div className="key-ideas-body">{children}</div>
+    </details>
   );
 }
 

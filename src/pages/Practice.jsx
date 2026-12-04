@@ -3,7 +3,9 @@ import Fretboard from '../components/Fretboard.jsx';
 import IntervalRuler from '../components/IntervalRuler.jsx';
 import { Chips, KeyPicker, Section, Formula, Segmented, Callout, Pill } from '../components/ui.jsx';
 import { INTERVALS, KEYS, spellChord, chordPositions, intervalClass, spellInterval, midiAt, mod12, pcAt, stepPattern } from '../theory.js';
-import { AREAS, STRING_SETS, CHAPTER_PRACTICE, canRun, createSession } from '../practice.js';
+import { AREAS, STRING_SETS, CHAPTER_PRACTICE, CHAPTER_LABELS, canRun, createSession } from '../practice.js';
+import { INVERSIONS, TRIAD_SETS, TRIAD_AREAS, TRIAD_QUIZ_TYPES, GAP_SHORT, fmtOffsets, shapeOffsets, toneClass, spellTriad, stack } from '../triads.js';
+import TriadQuiz from './TriadQuiz.jsx';
 import { arpeggio, strum, unlockAudio } from '../audio.js';
 import QuizSession from './Quiz.jsx';
 import { QUIZ_TYPES, QUIZ_DEFAULTS, quizProblem } from '../quiz.js';
@@ -35,8 +37,20 @@ function PracticeChapter({ cfg, onLearn }) {
   const modes = cfg.modes;
   const mode = modes.some((m) => m.value === settings.mode) ? settings.mode : modes[0].value;
   const tap = settings.method === 'tap';
-  const problem = tap ? quizProblem(settings, cfg) : canRun({ ...settings, mode }, cfg);
+  const triads = cfg.id === 'triads';
+  const problem = triads ? canRun({ ...settings, mode }, cfg) : tap ? quizProblem(settings, cfg) : canRun({ ...settings, mode }, cfg);
+  const toggleIn = (key, v) => set({ [key]: settings[key].includes(v) ? settings[key].filter((x) => x !== v) : [...settings[key], v] });
+  const quizTypes = triads ? TRIAD_QUIZ_TYPES : QUIZ_TYPES;
 
+  if (running && tap && triads) {
+    return (
+      <TriadQuiz
+        settings={settings}
+        onEnd={() => setRunning(false)}
+        onLearn={(f) => { setRunning(false); onLearn(f); }}
+      />
+    );
+  }
   if (running && tap) {
     return (
       <QuizSession
@@ -61,11 +75,13 @@ function PracticeChapter({ cfg, onLearn }) {
   return (
     <div className="page">
       <header className="page-head">
-        <div className="kicker">Practice · {cfg.id === 'chords' ? 'Chapter 1: Chords' : 'Chapter 2: Scales'}</div>
+        <div className="kicker">Practice · {CHAPTER_LABELS[cfg.id]}</div>
         <h1>Set up a session</h1>
         <p className="lede">
           {tap
-            ? `A quiz on the screen: tap the notes or intervals that make up each ${cfg.noun}, then check your answer.`
+            ? triads
+              ? 'A quiz on the screen: read triad shapes on the fretboard by their intervals, then check your answer.'
+              : `A quiz on the screen: tap the notes or intervals that make up each ${cfg.noun}, then check your answer.`
             : 'The app shows what to play; you play it on your guitar, then check yourself against the answer. Prop your phone up and tap anywhere to move on, or let it run on a timer.'}
         </p>
       </header>
@@ -91,14 +107,25 @@ function PracticeChapter({ cfg, onLearn }) {
           multi
           value={ids}
           onChange={(v) => set({ [cfg.itemsKey]: v })}
-          options={cfg.all.map((c) => ({ value: c.id, label: c.name, sub: c.semis.map((n) => INTERVALS[n].label).join(' ') }))}
+          options={cfg.all.map((c) => ({ value: c.id, label: c.name, sub: cfg.sub ? cfg.sub(c) : c.semis.map((n) => INTERVALS[n].label).join(' ') }))}
         />
       </Section>
+
+      {triads && (
+        <Section title="String sets">
+          <Chips
+            multi
+            value={settings.sets}
+            onChange={(sets) => set({ sets })}
+            options={TRIAD_SETS.map((s) => ({ value: s.id, label: s.name }))}
+          />
+        </Section>
+      )}
 
 {tap ? (<>
       <Section title="Question types">
         <div className="mode-list">
-          {QUIZ_TYPES.map((m) => {
+          {quizTypes.map((m) => {
             const on = settings.quizTypes.includes(m.value);
             return (
               <button
@@ -117,6 +144,7 @@ function PracticeChapter({ cfg, onLearn }) {
         <div className="muted small-text">Questions are mixed from the types you turn on.</div>
       </Section>
 
+      {!triads && (
       <Section title="Answer with">
         <Segmented
           value={settings.answerWith}
@@ -138,6 +166,7 @@ function PracticeChapter({ cfg, onLearn }) {
           </label>
         )}
       </Section>
+      )}
 
       </>) : (<>
       <Section title="Exercise">
@@ -151,12 +180,27 @@ function PracticeChapter({ cfg, onLearn }) {
         </div>
       </Section>
 
+      {triads ? (
+      <Section title="Inversions and frets">
+        <div className="label">Inversions</div>
+        <Chips
+          multi
+          small
+          value={settings.inversions}
+          onChange={(inversions) => set({ inversions })}
+          options={INVERSIONS.map((i) => ({ value: i.id, label: i.name }))}
+        />
+        <div className="label">Frets</div>
+        <Chips small value={settings.area} onChange={(area) => set({ area })} options={TRIAD_AREAS.map((a) => ({ value: a.value, label: a.label }))} />
+      </Section>
+      ) : (
       <Section title="Where on the neck">
         <div className="label">Frets</div>
         <Chips small value={settings.area} onChange={(area) => set({ area })} options={AREAS.map((a) => ({ value: a.value, label: a.label }))} />
         <div className="label">Strings</div>
         <Chips small value={settings.strings} onChange={(strings) => set({ strings })} options={STRING_SETS.map((s) => ({ value: s.value, label: s.label }))} />
       </Section>
+      )}
 
       <Section title="Pace and display">
         <div className="label">Time to play before the answer shows</div>
@@ -183,7 +227,7 @@ function PracticeChapter({ cfg, onLearn }) {
         />
         <label className="toggle">
           <input type="checkbox" checked={settings.hint} onChange={(e) => set({ hint: e.target.checked })} />
-          <span>Show the roots as a hint before the answer</span>
+          <span>{triads ? 'Show the bottom note as a hint before the answer' : 'Show the roots as a hint before the answer'}</span>
         </label>
       </Section>
 
@@ -220,11 +264,15 @@ function KeyOverview({ settings, cfg }) {
       {items.length > 0 && (
         <div className={`key-chords ${cfg.id}`}>
           {items.map((c) => {
-            const sp = spellChord(rootPc, c);
+            const sp = cfg.id === 'triads' ? spellTriad(rootPc, c) : spellChord(rootPc, c);
             return (
               <div key={c.id} className="key-chord">
                 <span className="key-chord-sym">{cfg.name(sp.rootName, c)}</span>
-                <Formula semis={c.semis} notes={sp.notes} />
+                {c.tones ? (
+                  <Formula semis={c.semis} notes={sp.notes} labels={c.tones.map((t) => t.label)} classes={c.tones.map(toneClass)} />
+                ) : (
+                  <Formula semis={c.semis} notes={sp.notes} />
+                )}
               </div>
             );
           })}
@@ -286,6 +334,11 @@ function Session({ settings, cfg, onEnd, onLearn }) {
 
   const playIt = (e) => {
     stop(e);
+    if (card.shape) {
+      arpeggio(card.shape.midis, 0.3);
+      strum(card.shape.midis, 1.1);
+      return;
+    }
     const low = card.strings[0];
     let f = mod12(card.rootPc - pcAt(low, 0));
     while (f < card.lo && f + 12 <= 15) f += 12;
@@ -332,7 +385,7 @@ function Session({ settings, cfg, onEnd, onLearn }) {
         <div className="session-actions">
           <button className="btn ghost" onClick={playIt}>▶ Hear it</button>
           {phase === 'reveal' && (
-            <button className="btn ghost" onClick={(e) => { stop(e); onLearn({ chapter: card.chapter, rootPc: card.rootPc, id: card.chord.id }); }}>
+            <button className="btn ghost" onClick={(e) => { stop(e); onLearn({ chapter: card.chapter, rootPc: card.rootPc, id: card.chord.id, setId: card.shape?.setId }); }}>
               Why? Learn this
             </button>
           )}
@@ -362,9 +415,12 @@ function PromptHead({ card }) {
         <Formula
           semis={card.chord.semis}
           notes={card.notes}
+          labels={card.formula?.labels}
+          classes={card.formula?.classes}
           changed={card.kind === 'change' ? card.added : card.kind === 'target' ? [card.target] : card.kind === 'inside' ? card.inside : []}
         />
       </div>
+      {card.sub && <div className="prompt-steps">{card.sub}{card.gaps && <> · gaps {card.gaps.map((g) => GAP_SHORT[g]).join(' + ')}</>}</div>}
       {card.chapter === 'scales' && <div className="prompt-steps">{stepPattern(card.chord.semis).join(' ')}</div>}
       <div className="prompt-instruction">{card.instruction}</div>
       <div className="prompt-where">
@@ -387,7 +443,9 @@ function boardRange(card) {
 
 function PromptView({ card, settings }) {
   const [from, to] = boardRange(card);
-  const markers = settings.hint
+  const markers = settings.hint && card.shape
+    ? [{ s: card.shape.positions[0].s, f: card.shape.positions[0].f, label: card.shape.positions[0].tone.label, cls: toneClass(card.shape.positions[0].tone) }]
+    : settings.hint
     ? chordPositions(card.rootPc, { semis: [0] }, { fromFret: card.lo, toFret: card.hi, strings: card.strings }).map((p) => ({
         s: p.s, f: p.f, label: '1', cls: 'iv-root',
       }))
@@ -400,7 +458,45 @@ function PromptView({ card, settings }) {
   );
 }
 
+function TriadReveal({ card, settings }) {
+  const [from, to] = boardRange(card);
+  const mk = (shape, extra = {}) =>
+    shape.positions.map((p) => ({
+      s: p.s, f: p.f, cls: toneClass(p.tone),
+      label: settings.labels === 'notes' ? card.notes[card.formula.semis.indexOf(p.tone.semis)] : p.tone.label,
+      key: `${p.s}-${p.f}`,
+      ...extra(p),
+    }));
+  const markers = mk(card.shape, () => ({}));
+  if (card.kind === 'change') {
+    markers.forEach((m, i) => { m.pulse = card.added.includes(card.shape.positions[i].tone.semis); });
+    for (const p of card.fromShape.positions) {
+      if (card.removed.includes(p.tone.semis)) markers.push({ s: p.s, f: p.f, label: p.tone.label, cls: toneClass(p.tone), ghost: true, key: `g${p.s}` });
+    }
+  }
+  const lines = [0, 1].map((k) => ({ from: card.shape.positions[k], to: card.shape.positions[k + 1] }));
+  return (
+    <div className="prompt-board">
+      <Fretboard fromFret={from} toFret={to} fit big markers={markers} lines={lines} shadeStrings={card.strings} shadeFrets={[card.lo, card.hi]} />
+      <div className="why">
+        {card.kind === 'change' ? (
+          <>
+            <div className="why-main">{card.changeText}</div>
+            <div className="muted small-text">Dashed circle: where that note was in {card.fromSymbol}.</div>
+          </>
+        ) : (
+          <div className="why-main">
+            Frets {card.shape.frets.join('–')} · pattern <b>{fmtOffsets(shapeOffsets(card.triad, card.inv.id))}</b> ·{' '}
+            {stack(card.triad, card.inv.id).tones.map((t) => t.label).join(' – ')} from the bottom
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function RevealView({ card, settings }) {
+  if (card.shape) return <TriadReveal card={card} settings={settings} />;
   const [from, to] = boardRange(card);
   const inSet = (s) => card.strings.includes(s);
   const markers = chordPositions(card.rootPc, card.chord, { fromFret: card.lo, toFret: card.hi }).map((p) => ({
