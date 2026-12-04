@@ -496,3 +496,7 @@ li { margin: 0.2em 0; }
 .tab.on { color: var(--text); border-bottom-color: var(--accent); }
 .tab.on .tab-sub { color: var(--accent-2); }
 .shape-card.tab-panel { border-top-left-radius: 0; border-top-right-radius: 0; }
+.ki-panel { background: var(--card-2); border-radius: 0 0 12px 12px; padding: 10px 10px 4px; margin-bottom: 8px; }
+.ki-panel .segmented { margin-top: 2px; }
+.ki-table.shapes td { font-size: 0.86rem; }
+.tab .tab-sub { text-transform: none; letter-spacing: 0.08em; }

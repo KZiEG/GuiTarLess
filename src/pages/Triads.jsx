@@ -5,7 +5,7 @@ import {
   TRIADS, INVERSIONS, TRIAD_SETS, triadById, setById, stack, shapeOffsets, fmtOffsets, toneClass, spellTriad,
   triadSymbol, triadLong, placeShapes, shapesUpTheNeck, GAP_NAMES, GAP_SHORT,
 } from '../triads.js';
-import { spellDegree } from '../theory.js';
+import { spellDegree, STRING_NAMES } from '../theory.js';
 import { arpeggio, strum } from '../audio.js';
 
 const playShape = (shape) => {
@@ -66,6 +66,7 @@ export default function Triads({ focus }) {
   const [setId, setSetId] = useState('321');
   const [labels, setLabels] = useState('iv');
   const [shapeTab, setShapeTab] = useState(0);
+  const [kiInv, setKiInv] = useState(0);
 
   useEffect(() => {
     if (!focus) return;
@@ -123,27 +124,49 @@ export default function Triads({ focus }) {
           <li><b>2nd inversion:</b> 5 – 1 – 3 (4th + 3rd)</li>
         </ul>
 
-        <h3>3. The shapes on strings {set.short}</h3>
-        <Segmented value={setId} onChange={setSetId} options={TRIAD_SETS.map((s) => ({ value: s.id, label: s.short }))} />
-        <p>Frets relative to the bottom note, lowest string first:</p>
-        <table className="ki-table shapes">
-          <thead>
-            <tr><th /><th>Root position</th><th>1st inversion</th><th>2nd inversion</th></tr>
-          </thead>
-          <tbody>
-            {TRIADS.map((t) => (
-              <tr key={t.id} className={t.id === triadId ? 'on' : ''} onClick={() => setTriadId(t.id)}>
-                <td><b>{t.name}</b></td>
-                {[0, 1, 2].map((i) => (
-                  <td key={i}>
-                    <div className="ki-off">{fmtOffsets(shapeOffsets(t, i, setId))}</div>
-                    <div className="muted">{stack(t, i).tones.map((x) => x.label).join(' ')}</div>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <h3>3. The shapes on each string set</h3>
+        <div className="tabs" role="tablist">
+          {TRIAD_SETS.map((st) => (
+            <button
+              key={st.id}
+              role="tab"
+              aria-selected={setId === st.id}
+              className={`tab ${setId === st.id ? 'on' : ''}`}
+              onClick={() => setSetId(st.id)}
+            >
+              <span className="tab-name">{st.short}</span>
+              <span className="tab-sub">{st.strings.map((i) => STRING_NAMES[i]).join(' ')}</span>
+            </button>
+          ))}
+        </div>
+        <div className="tab-panel ki-panel" role="tabpanel">
+          <Segmented
+            value={kiInv}
+            onChange={setKiInv}
+            options={INVERSIONS.map((i) => ({ value: i.id, label: i.id === 0 ? 'Root' : i.short }))}
+          />
+          <p className="small-text">
+            <b>{INVERSIONS[kiInv].name}</b>: {INVERSIONS[kiInv].bottom} on the bottom. Frets are relative to the bottom note, lowest string first.
+          </p>
+          <table className="ki-table shapes">
+            <thead>
+              <tr><th>Triad</th><th>Pattern</th><th>Order</th><th>Gaps</th></tr>
+            </thead>
+            <tbody>
+              {TRIADS.map((t) => {
+                const st = stack(t, kiInv);
+                return (
+                  <tr key={t.id} className={t.id === triadId ? 'on' : ''} onClick={() => setTriadId(t.id)}>
+                    <td><b>{t.name}</b></td>
+                    <td className="ki-off">{fmtOffsets(shapeOffsets(t, kiInv, setId))}</td>
+                    <td className="nowrap">{st.tones.map((x) => x.label).join(' ')}</td>
+                    <td className="nowrap">{st.gaps.map((g) => GAP_SHORT[g]).join(' + ')}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
         <p className="muted small-text">
           {setId === '321'
             ? 'For example, C major in root position on G–B–e is frets 5, 5, 3, and D major in 2nd inversion is 2, 3, 2: the top of an open D chord.'
