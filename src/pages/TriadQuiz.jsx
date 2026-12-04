@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import Fretboard from '../components/Fretboard.jsx';
 import { Pill } from '../components/ui.jsx';
 import {
-  TRIADS, INVERSIONS, TRIAD_QUIZ_TYPES, GAP_SHORT, createTriadQuiz, toneClass, fmtOffsets, shapeOffsets, triadById,
+  TRIADS, INVERSIONS, TRIAD_QUIZ_TYPES, GAP_SHORT, createTriadQuiz, toneClass, fmtOffsets, shapeOffsets, triadById, LOW_NAME,
   triadLong, stack,
 } from '../triads.js';
 import { spellDegree } from '../theory.js';
@@ -32,7 +32,7 @@ function ShapeFacts({ q, shape, triad = q.triad, inv = INVERSIONS[shape.inv] }) 
         ))}
       </div>
       <div className="muted small-text">
-        Bottom to top · pattern {fmtOffsets(shapeOffsets(triad, inv.id))} · notes{' '}
+        Bottom to top · pattern {fmtOffsets(shapeOffsets(triad, inv.id, shape.setId))} · notes{' '}
         {tones.map((t) => spellDegree(q.rootName, t.semis, t.degree)).join(' ')}
       </div>
     </div>
@@ -127,8 +127,9 @@ export default function TriadQuiz({ settings, onEnd, onLearn }) {
     });
     lines = shapeLines(q.shape);
   } else {
-    from = 0;
-    to = 15;
+    // Enough of the neck to hold this shape and the next one, so it fits on a phone.
+    from = Math.max(0, q.shape.lo - 1);
+    to = Math.min(15, Math.max(from + 9, q.next.hi + 1));
     markers = labelled(q.shape);
     lines = shapeLines(q.shape);
     if (result) {
@@ -160,15 +161,15 @@ export default function TriadQuiz({ settings, onEnd, onLearn }) {
           <Fretboard
             fromFret={from}
             toFret={to}
-            fit={q.type !== 'next'}
-            big={q.type !== 'next'}
+            fit
+            big
             markers={markers}
             lines={lines}
             shadeStrings={q.set.strings}
             onTap={result ? undefined : q.type === 'find' || q.type === 'next' ? onTap : undefined}
           />
           {q.type === 'next' && !result && (
-            <div className="muted center small-text">Tap a fret on the {low === 0 ? 'low E' : 'A'} string</div>
+            <div className="muted center small-text">Tap a fret on the {LOW_NAME[low]} string</div>
           )}
           {q.type === 'find' && !result && <div className="muted center small-text">Tap one of the three dots</div>}
         </div>
@@ -200,7 +201,7 @@ export default function TriadQuiz({ settings, onEnd, onLearn }) {
                 </button>
               ))}
             </div>
-            {!result && <div className="muted small-text">Hint: read the gaps between the dots. Same fret on the next string is a 4th; one fret back is a major 3rd, two back a minor 3rd.</div>}
+            {!result && <div className="muted small-text">Hint: read the gaps between the dots. {q.set.id === '321' ? 'G to B: same fret is a major 3rd, one fret back a minor 3rd, one fret up a 4th. B to e works like the other strings: same fret is a 4th.' : 'Same fret on the next string is a 4th; one fret back is a major 3rd, two back a minor 3rd.'}</div>}
           </div>
         )}
 

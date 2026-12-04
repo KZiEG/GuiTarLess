@@ -1,4 +1,4 @@
-// Chapter 3: triads on three neighbouring strings (6–5–4 and 5–4–3).
+// Chapter 3: triads on three neighbouring strings (G–B–e, 6–5–4 and 5–4–3).
 import { OPEN_MIDI, KEYS, mod12, pcAt, spellTones, spellDegree } from './theory.js';
 
 const T = (semis, label, degree, name) => ({ semis, label, degree, name });
@@ -19,11 +19,13 @@ export const INVERSIONS = [
 ];
 
 export const TRIAD_SETS = [
+  { id: '321', name: 'Strings G–B–e', short: 'G–B–e', strings: [3, 4, 5] },
   { id: '654', name: 'Strings 6–5–4', short: '6–5–4', strings: [0, 1, 2] },
   { id: '543', name: 'Strings 5–4–3', short: '5–4–3', strings: [1, 2, 3] },
 ];
 export const setById = (id) => TRIAD_SETS.find((s) => s.id === id);
 
+export const LOW_NAME = { 0: 'low E', 1: 'A', 3: 'G' };
 export const GAP_NAMES = { 3: 'minor 3rd', 4: 'major 3rd', 5: 'perfect 4th', 6: 'tritone' };
 export const GAP_SHORT = { 3: 'm3', 4: 'M3', 5: 'P4', 6: 'TT' };
 
@@ -44,11 +46,13 @@ export function stack(triad, invId) {
   return { tones, pitches, gaps: [pitches[1] - pitches[0], pitches[2] - pitches[1]] };
 }
 
-// Fret pattern relative to the bottom note. Strings 6–5–4 and 5–4–3 are all
-// tuned 5 semitones apart, so the pattern is the same on both sets.
-export function shapeOffsets(triad, invId) {
+// Fret pattern relative to the bottom note, from the tuning of the string set.
+// 6–5–4 and 5–4–3 are tuned a 4th apart, so they share patterns; on G–B–e the
+// G→B gap is a major 3rd, so the note on the B string sits one fret higher.
+export function shapeOffsets(triad, invId, setId = '654') {
   const { pitches } = stack(triad, invId);
-  return pitches.map((p, k) => p - 5 * k);
+  const st = setById(setId).strings;
+  return pitches.map((p, k) => p - (OPEN_MIDI[st[k]] - OPEN_MIDI[st[0]]));
 }
 export const fmtOffsets = (o) => o.map((x) => (x === 0 ? '0' : x > 0 ? `+${x}` : `−${-x}`)).join(', ');
 
@@ -63,7 +67,7 @@ export function placeShapes(rootPc, triad, invId, setId, maxFret = 15) {
   const set = setById(setId);
   const low = set.strings[0];
   const { tones, pitches } = stack(triad, invId);
-  const offsets = shapeOffsets(triad, invId);
+  const offsets = shapeOffsets(triad, invId, setId);
   const bottomPc = mod12(rootPc + tones[0].semis);
   const base = mod12(bottomPc - pcAt(low, 0));
   const out = [];
@@ -110,7 +114,7 @@ export const TRIAD_DEFAULTS = {
   triads: ['major', 'minor'],
   mode: 'inversion',
   inversions: [0, 1, 2],
-  sets: ['654', '543'],
+  sets: ['321'],
   area: 'neck',
   pace: 0,
   labels: 'iv',
@@ -172,7 +176,7 @@ function cardFor(rootPc, triad, shape, extra = {}) {
     lo,
     hi,
     strings: set.strings,
-    stringsName: set.name.toLowerCase(),
+    stringsName: `strings ${set.short}`,
     ...extra,
   };
 }
@@ -323,7 +327,7 @@ export function createTriadQuiz(settings) {
         const q = base('next', triad, rootPc, shape);
         q.next = nxt;
         q.nextInv = INVERSIONS[nxt.inv];
-        q.prompt = `This is ${triadLong(q.rootName, triad)}, ${q.inv.name.toLowerCase()}. Where does the next inversion up the neck start? Tap its bottom note on the ${q.set.short.split('–')[0] === '6' ? 'low E' : 'A'} string.`;
+        q.prompt = `This is ${triadLong(q.rootName, triad)}, ${q.inv.name.toLowerCase()}. Where does the next inversion up the neck start? Tap its bottom note on the ${LOW_NAME[q.set.strings[0]]} string.`;
         return q;
       }
       return MAKERS.nameshape();

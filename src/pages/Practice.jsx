@@ -486,7 +486,7 @@ function TriadReveal({ card, settings }) {
           </>
         ) : (
           <div className="why-main">
-            Frets {card.shape.frets.join('–')} · pattern <b>{fmtOffsets(shapeOffsets(card.triad, card.inv.id))}</b> ·{' '}
+            Frets {card.shape.frets.join('–')} · pattern <b>{fmtOffsets(shapeOffsets(card.triad, card.inv.id, card.shape.setId))}</b> ·{' '}
             {stack(card.triad, card.inv.id).tones.map((t) => t.label).join(' – ')} from the bottom
           </div>
         )}
