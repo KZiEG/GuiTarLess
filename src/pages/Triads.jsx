@@ -65,6 +65,7 @@ export default function Triads({ focus }) {
   const [triadId, setTriadId] = useState('major');
   const [setId, setSetId] = useState('321');
   const [labels, setLabels] = useState('iv');
+  const [shapeTab, setShapeTab] = useState(0);
 
   useEffect(() => {
     if (!focus) return;
@@ -217,21 +218,36 @@ export default function Triads({ focus }) {
 
       <Section kicker="Part 3" title={`Shapes on strings ${set.short}`}>
         <p>
-          Each inversion as a hand shape. The fret pattern is relative to the bottom note, so the shape moves anywhere on
+          Each inversion as a hand shape: pick a tab. The fret pattern is relative to the bottom note, so the shape moves anywhere on
           the neck. {parent && <>Dashed circles show where the changed note sits in {parent.name.toLowerCase()}.</>}
         </p>
-        {INVERSIONS.map((inv) => {
+        <div className="tabs" role="tablist">
+          {INVERSIONS.map((inv) => (
+            <button
+              key={inv.id}
+              role="tab"
+              aria-selected={shapeTab === inv.id}
+              className={`tab ${shapeTab === inv.id ? 'on' : ''}`}
+              onClick={() => setShapeTab(inv.id)}
+            >
+              <span className="tab-name">{inv.name}</span>
+              <span className="tab-sub">{stack(triad, inv.id).tones.map((t) => t.label).join(' ')}</span>
+            </button>
+          ))}
+        </div>
+        {(() => {
+          const inv = INVERSIONS[shapeTab];
           const shape = comfy(placeShapes(rootPc, triad, inv.id, setId));
           if (!shape) return null;
-          const { gaps } = stack(triad, inv.id);
+          const { gaps, tones } = stack(triad, inv.id);
           return (
-            <div key={inv.id} className="shape-card">
+            <div className="shape-card tab-panel" role="tabpanel">
               <div className="shape-card-head">
                 <div>
-                  <div className="shape-card-title">{inv.name}</div>
+                  <div className="shape-card-title">{inv.name}: {inv.bottom} on the bottom</div>
                   <div className="muted small-text">
-                    {stack(triad, inv.id).tones.map((t) => t.label).join(' – ')} · gaps {GAP_SHORT[gaps[0]]} + {GAP_SHORT[gaps[1]]} · pattern{' '}
-                    <b>{fmtOffsets(shapeOffsets(triad, inv.id, setId))}</b>
+                    {tones.map((t) => t.label).join(' – ')} · gaps {GAP_SHORT[gaps[0]]} + {GAP_SHORT[gaps[1]]} · pattern{' '}
+                    <b>{fmtOffsets(shapeOffsets(triad, inv.id, setId))}</b> · frets {shape.frets.join('–')}
                   </div>
                 </div>
                 <button className="btn icon" onClick={() => playShape(shape)} aria-label={`Play ${inv.name}`}>▶</button>
@@ -246,7 +262,7 @@ export default function Triads({ focus }) {
               />
             </div>
           );
-        })}
+        })()}
       </Section>
 
       <Section kicker="Part 4" title="Up the neck">
