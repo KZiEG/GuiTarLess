@@ -144,7 +144,7 @@ export const CHAPTER_PRACTICE = {
   },
 };
 
-export const CHAPTER_LABELS = { chords: 'Chapter 1: Chords', scales: 'Chapter 2: Scales', triads: 'Chapter 3: Triads' };
+export const CHAPTER_LABELS = { chords: 'Chapter 1: Chords', scales: 'Chapter 2: Scales', triads: 'Chapter 3: Triads', modes: 'Chapter 4: Modes & Progressions' };
 
 export function canRun(settings, cfg = CHAPTER_PRACTICE.chords) {
   if (cfg.canRun) return cfg.canRun(settings);

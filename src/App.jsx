@@ -3,6 +3,7 @@ import Intervals from './pages/Intervals.jsx';
 import Chords from './pages/Chords.jsx';
 import Scales from './pages/Scales.jsx';
 import Triads from './pages/Triads.jsx';
+import Modes from './pages/Modes.jsx';
 import Practice from './pages/Practice.jsx';
 
 const TABS = [
@@ -12,9 +13,10 @@ const TABS = [
 ];
 
 export const CHAPTERS = [
-  { id: 'chords', label: 'Chapter 1: Chords' },
-  { id: 'scales', label: 'Chapter 2: Scales' },
-  { id: 'triads', label: 'Chapter 3: Triads' },
+  { id: 'chords', label: 'Chapter 1: Chords', short: 'Chords' },
+  { id: 'scales', label: 'Chapter 2: Scales', short: 'Scales' },
+  { id: 'triads', label: 'Chapter 3: Triads', short: 'Triads' },
+  { id: 'modes', label: 'Chapter 4: Modes & Progressions', short: 'Modes' },
 ];
 
 const CHAPTER_STORE = 'guitarless.chapter';
@@ -83,7 +85,7 @@ export default function App() {
       <main>
         {tab === 'intervals' && <Intervals />}
         {tab === 'learn' &&
-          (chapter === 'scales' ? <Scales focus={focus} /> : chapter === 'triads' ? <Triads focus={focus} /> : <Chords focus={focus} />)}
+          (chapter === 'scales' ? <Scales focus={focus} /> : chapter === 'triads' ? <Triads focus={focus} /> : chapter === 'modes' ? <Modes focus={focus} /> : <Chords focus={focus} />)}
         {tab === 'practice' && (
           <Practice
             chapter={chapter}
@@ -101,7 +103,7 @@ export default function App() {
           <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => go(t.id)}>
             <span className="tab-icon">{t.icon}</span>
             <span className="tab-label">{t.label}</span>
-            <span className="tab-sub">{t.id === 'intervals' ? t.sub : CHAPTERS.find((c) => c.id === chapter).label.split(': ')[1]}</span>
+            <span className="tab-sub">{t.id === 'intervals' ? t.sub : CHAPTERS.find((c) => c.id === chapter).short}</span>
           </button>
         ))}
       </nav>

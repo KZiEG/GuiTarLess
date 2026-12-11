@@ -6,7 +6,7 @@ Learn guitar theory and practise it on the instrument, with each lesson tied dir
 
 ## What's in it
 
-Use the **Chapter** dropdown at the top of Learn and Practice to switch between **Chapter 1: Chords**, **Chapter 2: Scales** and **Chapter 3: Triads**. Every chapter's Learn page opens with a **Key ideas** summary (formula tables, where each interval sits, and patterns to notice).
+Use the **Chapter** dropdown at the top of Learn and Practice to switch between **Chapter 1: Chords**, **Chapter 2: Scales** and **Chapter 3: Triads** and **Chapter 4: Modes & Progressions**. Every chapter's Learn page opens with a **Key ideas** summary (formula tables, where each interval sits, and patterns to notice).
 
 **Intervals (foundation)**
 - *Root to octave on one string*: pick a root and step through all 13 intervals (root, ♭2, 2, ♭3, 3, 4, ♭5, 5, ♭6, 6, ♭7, 7, octave), each with its semitone count, sound and role in chords. One fret = one semitone.
@@ -20,6 +20,9 @@ Start with the major scale (W W H W W W H) and change a few intervals at a time:
 
 **Chapter 3 – Triads on three strings**
 Major, minor, diminished and augmented triads as stacked 3rds, their three inversions, and the hand shapes on the G–B–e strings (plus 6–5–4 and 5–4–3). Shapes are shown by interval and as fret patterns relative to the bottom note (e.g. major root position = 0, −1, −3), then all of them in order up the neck. Practice: *Play the inversion*, *Walk the neck*, *Switch quality* (move one note: major ↔ minor, minor ↔ diminished, major ↔ augmented). Quiz: *Name the shape*, *Find the interval*, *Next inversion*.
+
+**Chapter 4 – The circle of modes and chord progressions**
+Key ideas: the seven modes drawn as a circle (with the whole/half steps between their roots), each mode as a row of steps with brackets showing the 3rd and 5th, and how the two views fit together. Learn: pick a key to see its seven notes, modes and chords (I ii iii IV V vi vii°), why each chord is major, minor or diminished (including why vii is diminished), then build a four-chord progression (I, then II–VII, then any two of 1–8) and play it as triads that sit close together. Practice: play random progressions from Roman numerals, or a quiz (name the chord, which mode, major/minor/diminished from the steps).
 
 **Practice (all chapters)**
 Pick a root (or random), the chords to focus on, the area of the neck and the strings. The app shows a prompt, you play it on your guitar, then it reveals the answer with every note labelled by interval. Hands-free: tap anywhere to move on, or set a timer. Modes:
