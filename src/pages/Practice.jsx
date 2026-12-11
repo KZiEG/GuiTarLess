@@ -6,6 +6,7 @@ import { INTERVALS, KEYS, spellChord, chordPositions, intervalClass, spellInterv
 import { AREAS, STRING_SETS, CHAPTER_PRACTICE, CHAPTER_LABELS, canRun, createSession } from '../practice.js';
 import { INVERSIONS, TRIAD_SETS, TRIAD_AREAS, TRIAD_QUIZ_TYPES, GAP_SHORT, fmtOffsets, shapeOffsets, toneClass, spellTriad, stack } from '../triads.js';
 import TriadQuiz from './TriadQuiz.jsx';
+import ModesPractice from './ModesPractice.jsx';
 import { arpeggio, strum, unlockAudio } from '../audio.js';
 import QuizSession from './Quiz.jsx';
 import { QUIZ_TYPES, QUIZ_DEFAULTS, quizProblem } from '../quiz.js';
@@ -22,6 +23,7 @@ function saveSettings(cfg, s) {
 }
 
 export default function Practice({ chapter = 'chords', onLearn }) {
+  if (chapter === 'modes') return <ModesPractice onLearn={onLearn} />;
   return <PracticeChapter key={chapter} cfg={CHAPTER_PRACTICE[chapter]} onLearn={onLearn} />;
 }
 
