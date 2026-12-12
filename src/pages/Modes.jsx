@@ -8,6 +8,7 @@ import {
 import { TRIAD_SETS, setById, toneClass, placeShapes } from '../triads.js';
 import { spellDegree } from '../theory.js';
 import { strum, unlockAudio } from '../audio.js';
+import SongStudy from '../components/SongStudy.jsx';
 
 const PROG_STORE = 'guitarless.progression';
 function loadProg() {
@@ -322,6 +323,10 @@ export default function Modes({ focus }) {
           {voiced[1].chord.note} {voiced[1].chord.mode.name}). Land on the chord's 1, 3 or 5, the dots above, and the
           melody will sound settled.
         </Callout>
+      </Section>
+
+      <Section kicker="Part 5" title="In a real song: Cm7 – A♭ – B♭">
+        <SongStudy />
       </Section>
     </div>
   );

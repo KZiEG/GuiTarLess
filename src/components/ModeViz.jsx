@@ -5,7 +5,7 @@ import { toneClass, stack, INVERSIONS } from '../triads.js';
 import { spellDegree } from '../theory.js';
 
 // The circle of modes: seven modes round a ring, the step between their roots on each arrow.
-export function ModeCircle({ selected, onSelect }) {
+export function ModeCircle({ selected, onSelect, highlight, names, center }) {
   const C = 170;
   const R = 118;
   const NODE = 36;
@@ -29,8 +29,10 @@ export function ModeCircle({ selected, onSelect }) {
         const mid = (ang(i) + ang(i + 1)) / 2;
         const [lx, ly] = pt(mid, R + 20);
         const half = m.toNext === 1;
+        const lit = highlight && highlight.includes(i) && highlight.includes((i + 1) % 7);
+        const faded = highlight && !lit;
         return (
-          <g key={`arc${i}`}>
+          <g key={`arc${i}`} className={`${lit ? 'mc-lit' : ''} ${faded ? 'mc-faded' : ''}`}>
             <path d={`M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2}`} className={`mc-arc ${half ? 'half' : ''}`} markerEnd="url(#mc-arrow)" />
             <text x={lx} y={ly + 5} className={`mc-step ${half ? 'half' : ''}`}>{stepText(m.toNext)}</text>
           </g>
@@ -38,22 +40,29 @@ export function ModeCircle({ selected, onSelect }) {
       })}
       {MODES.map((m, i) => {
         const [x, y] = pt(ang(i));
-        const on = selected === i;
+        const on = selected === i || (highlight && highlight.includes(i));
+        const faded = highlight && !highlight.includes(i);
         return (
           <g
             key={m.id}
-            className={`mc-node ${QUALITY[m.quality].cls} ${on ? 'on' : ''}`}
+            className={`mc-node ${QUALITY[m.quality].cls} ${on ? 'on' : ''} ${faded ? 'mc-faded' : ''}`}
             transform={`translate(${x} ${y})`}
             onClick={() => onSelect && onSelect(i)}
           >
             <circle r={NODE} />
-            <text y="-10" className="mc-roman">{m.degree}</text>
+            <text y="-10" className="mc-roman">{names ? `${m.degree} · ${names[i]}` : m.degree}</text>
             <text y="5" className="mc-name">{m.name}</text>
             <text y="19" className="mc-q">{QUALITY[m.quality].short}{m.quality === 'dim' ? ' °' : ''}</text>
           </g>
         );
       })}
-      {sel ? (
+      {center ? (
+        <g className="mc-center">
+          {center.map((line, k) => (
+            <text key={k} x={C} y={C - 10 * (center.length - 1) + k * 20 + 4} className={k === 0 ? 'mc-c-steps' : 'mc-c-sub'}>{line}</text>
+          ))}
+        </g>
+      ) : sel ? (
         <g className="mc-center">
           <text x={C} y={C - 22} className="mc-c-name">{sel.name}</text>
           <text x={C} y={C - 2} className="mc-c-sub">degree {sel.degree} · {QUALITY[sel.quality].name}</text>

@@ -580,3 +580,25 @@ li { margin: 0.2em 0; }
 .key-chords.modes .key-chord-sym { color: var(--q); font-weight: 850; font-size: 0.95rem; }
 .prog-hint { margin-top: 20px; }
 .sr-bracket-text.fifth { text-anchor: start; }
+
+/* Song study */
+.mc-faded { opacity: 0.3; }
+.mc-lit .mc-arc { stroke: var(--accent-2); stroke-width: 2.5; }
+.mc-lit .mc-arrowhead { fill: var(--accent-2); }
+.mc-lit .mc-step { fill: var(--accent-2); font-size: 17px; }
+.song-flow { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.song-chord { font-weight: 850; font-size: 1.35rem; background: var(--card-2); border-radius: 10px; padding: 4px 12px; color: var(--q); display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.song-chord small { font-size: 0.68rem; font-weight: 600; color: var(--muted); }
+.song-arrow { color: var(--muted); font-weight: 700; font-size: 0.8rem; text-align: center; line-height: 1.1; }
+.riff-part { background: var(--card); border-radius: 12px; padding: 12px 12px 8px; margin-bottom: 10px; }
+.riff-part .fretboard-wrap { margin: 6px 0; padding: 0; }
+.riff-seq { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.riff-note { min-width: 34px; border-radius: 8px; padding: 3px 4px; background: var(--card-2); display: flex; flex-direction: column; align-items: center; font-size: 0.8rem; border: 1px solid transparent; }
+.riff-note b { font-size: 0.92rem; }
+.riff-note small { color: var(--muted); font-size: 0.62rem; }
+.riff-note.now { border-color: var(--accent); background: #3a2617; }
+.riff-break { flex-basis: 100%; height: 0; }
+.fb-dot.alt circle { stroke: #fff; stroke-width: 2.5; stroke-dasharray: 4 3; }
+.fb-link.alt { stroke-dasharray: 5 4; }
+.ki-table.song td { font-size: 0.84rem; }
+.song-h { margin: 18px 0 6px; font-size: 1rem; color: var(--accent-2); }
